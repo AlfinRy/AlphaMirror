@@ -1,5 +1,5 @@
 // TanStack Query Hooks for Dashboard Data
-// This will integrate with OnchainOS skills in production
+// Integrated with OnchainOS skills
 
 import { useQuery, useMutation, useQueryClient, type UseQueryResult } from '@tanstack/react-query'
 import type {
@@ -16,7 +16,6 @@ import type {
 import {
   fetchMetrics,
   fetchSignals,
-  fetchWallets,
   fetchLogs,
   fetchRoutes,
   fetchRiskProfile,
@@ -24,6 +23,16 @@ import {
   fetchTickerItems,
   mockDefaultSettings,
 } from './mockData'
+import {
+  fetchTopWallets as onchainosFetchTopWallets,
+  checkTokenRisk as onchainosCheckTokenRisk,
+  getTokenAnalytics as onchainosGetTokenAnalytics,
+  estimateGas,
+  executeSwap as onchainosExecuteSwap,
+  type SwapParams,
+  type SwapResult,
+  type GasEstimate,
+} from './onchainos'
 
 // Query Keys
 export const queryKeys = {
@@ -55,10 +64,10 @@ export const useSignals = (): UseQueryResult<Signal[]> => {
   })
 }
 
-export const useWallets = (): UseQueryResult<Wallet[]> => {
+export const useWallets = (chain: 'xlayer' | 'ethereum' | 'base' = 'xlayer', limit: number = 20): UseQueryResult<Wallet[]> => {
   return useQuery({
-    queryKey: queryKeys.wallets,
-    queryFn: fetchWallets,
+    queryKey: [...queryKeys.wallets, chain, limit],
+    queryFn: () => onchainosFetchTopWallets({ chain, limit }),
     refetchInterval: 60000,
   })
 }
@@ -164,7 +173,7 @@ export const useToggleFollow = () => {
       // Return context with previous value
       return { previousWallets }
     },
-    onError: (err, variables, context) => {
+    onError: (_err, _variables, context) => {
       // Rollback on error
       if (context?.previousWallets) {
         queryClient.setQueryData(queryKeys.wallets, context.previousWallets)
@@ -177,29 +186,29 @@ export const useToggleFollow = () => {
   })
 }
 
-// OnchainOS Skill Wrappers (to be implemented with actual MCP skills)
+// OnchainOS Skill Wrappers - Now integrated with real functions
 export const onchainos = {
   // okx-dex-signal: Fetch top trader wallets
-  async fetchTopWallets(chain: string = 'xlayer', limit: number = 20) {
-    // TODO: Integrate with okx-dex-signal skill
-    return fetchWallets()
+  async fetchTopWallets(chain: 'xlayer' | 'ethereum' | 'base' = 'xlayer', limit: number = 20) {
+    return onchainosFetchTopWallets({ chain, limit })
   },
 
   // okx-dex-token: Token analytics
-  async fetchTokenAnalytics(contractAddress: string) {
-    // TODO: Integrate with okx-dex-token skill
-    return null
+  async fetchTokenAnalytics(contractAddress: string, chain: 'xlayer' | 'ethereum' | 'base' = 'xlayer') {
+    return onchainosGetTokenAnalytics(contractAddress, chain)
   },
 
   // okx-security: Token risk check
-  async checkTokenRisk(contractAddress: string) {
-    // TODO: Integrate with okx-security skill
-    return { riskScore: 0, flags: [] }
+  async checkTokenRisk(contractAddress: string, chain: 'xlayer' | 'ethereum' | 'base' = 'xlayer') {
+    return onchainosCheckTokenRisk(contractAddress, chain)
   },
 
   // okx-onchain-gateway: Execute transaction
-  async executeSwap(params: { tokenIn: string; tokenOut: string; amount: string }) {
-    // TODO: Integrate with okx-onchain-gateway skill
-    return { txHash: '0x0000...0000' }
+  async estimateGas(params: SwapParams): Promise<GasEstimate> {
+    return estimateGas(params)
+  },
+
+  async executeSwap(params: SwapParams, signature: string): Promise<SwapResult> {
+    return onchainosExecuteSwap(params, signature)
   },
 }

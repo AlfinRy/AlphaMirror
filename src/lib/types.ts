@@ -18,7 +18,9 @@ export interface Wallet {
   pnl: number
   winRate: number
   trades: number
-  following: boolean
+  profitFactor?: number
+  avgHoldTime?: number
+  following?: boolean
 }
 
 export interface Metric {
@@ -46,6 +48,8 @@ export interface Route {
 
 export interface RouteNode {
   token: string
+  address?: string
+  proportion?: number
   fee?: string
 }
 
@@ -89,4 +93,36 @@ export interface TickerItem {
   symbol: string
   change: string
   changeType: 'up' | 'down' | 'neutral'
+}
+
+// OnchainOS Types
+export interface TokenRisk {
+  riskScore: number
+  flags: string[]
+  liquidity: number
+  owners: number
+  maxTxAmount: number
+  buyTax: number
+  sellTax: number
+}
+
+export interface SwapParams {
+  tokenIn: string
+  tokenOut: string
+  amount: string
+  slippage: number
+  route: RouteNode[]
+}
+
+export interface SwapResult {
+  txHash: string
+  gasUsed: string
+  status: 'success' | 'failed'
+  actualAmountOut: string
+}
+
+export interface GasEstimate {
+  gasLimit: string
+  gasPrice: string
+  estimatedCost: string
 }

@@ -66,7 +66,7 @@ export function WalletList() {
             <Button
               variant={wallet.following ? 'primary' : 'ghost'}
               size="sm"
-              onClick={() => handleToggleFollow(wallet.address, wallet.following)}
+              onClick={() => handleToggleFollow(wallet.address, wallet.following ?? false)}
               className="whitespace-nowrap"
             >
               {wallet.following ? 'Following' : 'Follow'}
